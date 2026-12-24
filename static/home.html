@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KK Clips: turn one long video into Shorts</title>
+<meta name="description" content="Upload a video and KK Clips finds the best moments, then cuts them into vertical Shorts with captions, titles and thumbnails. Free to try.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#0b0b0a;color:#f6f3ec;font:17px/1.5 "Host Grotesk",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding-inline:20px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-weight:600;letter-spacing:-.045em;line-height:1;text-wrap:balance}
+h1{font-size:clamp(46px,8vw,104px)}
+h2{font-size:clamp(36px,5.6vw,70px)}
+h3{font-size:22px;font-weight:600;letter-spacing:-.02em}
+a{color:inherit}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:999px;background:#f6f3ec;color:#0b0b0a;text-decoration:none;font-weight:600}
+.btn:hover{background:#fff}
+:focus-visible{outline:3px solid #ff5a36;outline-offset:3px}
+.dim{color:#b9b4a8}
+video{display:block;width:100%;height:100%;object-fit:cover;background:#1b1a18}
+header{display:flex;justify-content:space-between;align-items:center;padding-block:18px}
+.logo{font-weight:700;font-size:21px;letter-spacing:-.03em}
+.logo i{display:inline-block;width:11px;height:11px;border-radius:50%;background:#ff5a36;margin-right:9px}
+.small{min-height:44px;padding:0 20px;font-size:16px}
+.hero{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:26px 60px;padding-block:clamp(30px,5vw,70px) clamp(30px,4vw,54px)}
+.hero h1{flex:999 1 min(100%,600px)}
+.hero div{flex:1 1 290px;display:grid;gap:22px;justify-items:start;font-size:19px}
+.reel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.5vw,20px)}
+.clip{position:relative;margin:0;aspect-ratio:9/15;border-radius:clamp(14px,2vw,26px);overflow:hidden}
+.clip::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#000c)}
+.clip figcaption{position:absolute;z-index:1;inset:auto 0 0;padding:clamp(12px,2vw,26px);font-size:clamp(16px,2.7vw,34px);line-height:1.08;font-weight:700;letter-spacing:-.03em}
+.clip:nth-child(2){transform:translateY(clamp(14px,3vw,40px))}
+.note{padding:clamp(34px,5vw,64px) 0 clamp(56px,8vw,110px);font-size:15px}
+.wide{position:relative;height:clamp(480px,74vh,780px);overflow:hidden}
+.wide video{object-position:47% 20%}.wide::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 40%,#000d)}
+.wide .w{position:absolute;z-index:1;inset:auto 0 clamp(28px,5vw,64px)}
+.wide p{max-width:46ch;margin-top:16px;font-size:19px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:34px;padding-block:clamp(50px,7vw,96px)}
+.steps div{border-top:1px solid #4a4741;padding-top:18px;display:grid;gap:8px;align-content:start}
+.end{background:#ff5a36;color:#140500}
+.end .w{padding-block:clamp(56px,8vw,112px);display:grid;gap:28px;justify-items:start}
+.end .btn{background:#140500;color:#fff}
+.end p{font-size:19px;max-width:44ch}
+.partner{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:26px 64px;padding-block:clamp(56px,8vw,110px)}.partner div{display:grid;gap:18px;justify-items:start;font-size:19px}
+footer .w{padding-block:26px 36px;font-size:14px;display:grid;gap:6px}
+@media(min-width:900px){.wide::after{background:linear-gradient(90deg,#000c,#0000 48%)}.wide h2{max-width:5.4em;font-size:60px}.wide p{max-width:27ch}}
+@media(max-width:640px){.reel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px;scrollbar-width:none}.clip{flex:0 0 76%;scroll-snap-align:start}.clip:nth-child(2){transform:none}.clip figcaption{font-size:27px;padding:20px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="w"><span class="logo"><i></i>KK Clips</span><a class="btn small" href="/app">Make clips</a></header>
+<main>
+<section class="w">
+<div class="hero"><h1>One long video. A week of Shorts.</h1><div><p class="dim">KK Clips finds your best moments and cuts each one into a vertical clip, ready to post.</p><a class="btn" href="/app">Make clips free</a></div></div>
+<div class="reel" tabindex="0" role="region" aria-label="Sample clips">
+<figure class="clip"><video src="/home/podcast.mp4" poster="/home/podcast.jpg" autoplay muted loop playsinline aria-label="A podcast host talking into a microphone"></video><figcaption>The best answer of the episode</figcaption></figure>
+<figure class="clip"><video src="/home/dancer.mp4" poster="/home/dancer.jpg" autoplay muted loop playsinline aria-label="A woman freestyle dancing at night"></video><figcaption>Wait for the drop</figcaption></figure>
+<figure class="clip"><video src="/home/street.mp4" poster="/home/street.jpg" autoplay muted loop playsinline aria-label="A man dancing on a street at sunset"></video><figcaption>One take, no cuts</figcaption></figure>
+</div>
+<p class="note dim">Sample footage, showing the kind of clips KK Clips makes.</p>
+</section>
+<section class="wide">
+<video src="/home/creator.mp4" poster="/home/creator.jpg" autoplay muted loop playsinline aria-label="A creator talking to the camera"></video>
+<div class="w"><h2>You film. We find the moments.</h2><p>Every clip comes with a title, description, thumbnail and a like and subscribe end card.</p></div>
+</section>
+<section class="w steps">
+<div><h3>Add your video</h3><p class="dim">Upload your own video, up to 10 minutes on the free version.</p></div>
+<div><h3>Choose your clips</h3><p class="dim">KK Clips finds the strongest moments and gives each one a score.</p></div>
+<div><h3>Download and post</h3><p class="dim">Vertical clips, ready for Shorts and Reels.</p></div>
+</section>
+<section class="end" id="start"><div class="w"><h2>Your next Short is already filmed.</h2><p>Free while we test: 2 videos a day, up to 3 clips from each. No account needed.</p><a class="btn" href="/app">Make clips free</a></div></section>
+<section class="w partner" id="partners"><h2>Earn with KK Clips</h2><div><p>We're building a partner program. When paid plans open, you'll be able to share your own link and earn a commission on customers you bring.</p><p class="dim">It isn't open yet. Follow the channel and we'll announce it there.</p><a class="btn" href="https://www.youtube.com/@kamrankhurshid7877">Follow on YouTube</a></div></section>
+</main>
+<footer><div class="w dim"><span>KK Clips, from KK Clip Rush, Kolkata. <a href="/privacy">Privacy and rules</a></span><span>Footage from Pexels: <a href="https://www.pexels.com/video/a-female-host-recording-a-podcast-6948555/">George Milton</a>, <a href="https://www.pexels.com/video/a-woman-freestyle-dancing-8688817/">Antoni Shkraba</a> (<a href="https://www.pexels.com/video/man-talking-while-looking-at-camera-8135343/">second clip</a>), <a href="https://www.pexels.com/video/a-man-is-doing-a-dance-on-the-street-4734776/">cottonbro studio</a></span></div></footer>
+<script>
+{
+const all=[...document.querySelectorAll('video')];
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const go=v=>{v.muted=true;const p=v.play();if(p)p.catch(()=>{})};
+const seen=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&!calm.matches?go(e.target):e.target.pause()),{threshold:.1});
+all.forEach(v=>seen.observe(v));
+addEventListener('touchstart',()=>{if(!calm.matches)all.forEach(v=>{const r=v.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)go(v)})},{once:true,passive:true});
+}
+</script>
+</body>
+</html>

@@ -25,6 +25,11 @@ class PipelineError(Exception):
     pass
 
 
+class VisitorError(PipelineError):
+    """A message that is safe and useful to show to a visitor."""
+    public = True
+
+
 def run(cmd, cwd=None):
     p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
     if p.returncode != 0:
@@ -760,6 +765,9 @@ def process(job, job_dir, update):
     else:
         video = job["source"]
     duration = probe_duration(video)
+    if o.get("max_seconds") and duration > o["max_seconds"] + 5:
+        raise VisitorError(f"This video is too long. The free version takes videos up to {o['max_seconds'] // 60} minutes.")
+    size = (720, 1280) if o.get("small") else (1080, 1920)
     update(stage="Preparing audio", pct=8, duration=round(duration))
     tr = transcribe(video, job_dir, o.get("language") or None, progress=lambda m: update(stage=m, pct=15))
     with open(os.path.join(job_dir, "transcript.json"), "w") as f:
@@ -775,11 +783,11 @@ def process(job, job_dir, update):
         describe_clip(video, c, tr["words"], job_dir, o.get("topic") or title)
         update(stage=f"Editing clip {i} of {len(picks)}", pct=base + 3)
         mp4, jpg = render_clip(video, c, tr["words"], job_dir, i, o.get("layout", "fit"),
-                               o.get("captions", True), o.get("hook", True),
+                               o.get("captions", True), o.get("hook", True), size=size,
                                endcard=o.get("endcard", "yt"), handle=o.get("handle", ""))
         update(stage=f"Making thumbnail {i} of {len(picks)}", pct=base + 8)
         try:
-            cover = make_cover(video, c, job_dir, i)
+            cover = make_cover(video, c, job_dir, i, size)
         except PipelineError as e:
             print(f"[kk] cover failed: {e}", flush=True)
             cover = None

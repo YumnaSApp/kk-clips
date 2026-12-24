@@ -40,3 +40,8 @@ Then open http://localhost:8000
 
 Note: YouTube often blocks downloads from cloud servers. If a link fails, download the video and upload it instead.
 Only clip videos you have the rights to post.
+
+## Public site
+`/` is the homepage and `/app` is the tool. Visitors need no login: each one sees only their own clips, and pasted links stay owner-only.
+Limits can be changed with `VISITOR_MAX_MB` (150), `VISITOR_MAX_MINUTES` (10), `VISITOR_MAX_CLIPS` (3), `VISITOR_DAILY` (2), `VISITOR_DAILY_TOTAL` (25), `VISITOR_QUEUE` (4).
+Set `PUBLIC=0` to lock the tool to the owner again. APP_PASSWORD must be set on a public server.

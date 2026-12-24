@@ -3,36 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0b12">
+<meta name="theme-color" content="#0b0b0a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700;800&display=swap">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>KK Clips — AI Viral Clip Maker</title>
+<title>Make clips, KK Clips</title>
 <style>
-:root{--bg:#0b0b12;--card:#15151f;--line:#262636;--txt:#f2f2f7;--mut:#9a9ab0;--acc:#7c5cff;--acc2:#ff3d81;--ok:#2bd67b;--warn:#ffcc00}
+:root{color-scheme:dark;--bg:#0b0b0a;--card:#161513;--line:#35322d;--txt:#f6f3ec;--mut:#b9b4a8;--acc:#ff5a36;--acc2:#ff5a36;--ok:#2bd67b;--warn:#ffcc00}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 60px;max-width:980px;margin:0 auto}
+body{background:var(--bg);color:var(--txt);font:16px/1.5 "Host Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 60px;max-width:980px;margin:0 auto}
 header{display:flex;align-items:center;gap:10px;margin:6px 0 18px}
-.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-weight:900;font-size:16px}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--acc);display:grid;place-items:center;font-weight:900;font-size:16px}
 h1{font-size:22px;letter-spacing:-.3px}
-h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;color:transparent}
+h1 span{background:var(--acc);-webkit-background-clip:text;color:transparent}
 .sub{color:var(--mut);font-size:13px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
-.tabs{display:flex;background:#0f0f17;border-radius:12px;padding:4px;margin-bottom:14px}
+.tabs{display:flex;background:#0b0b0a;border-radius:12px;padding:4px;margin-bottom:14px}
 .tabs button{flex:1;border:0;background:none;color:var(--mut);padding:10px;border-radius:9px;font-weight:600;font-size:14px}
 .tabs button.on{background:var(--line);color:var(--txt)}
-.drop{border:2px dashed #34344a;border-radius:14px;padding:28px 12px;text-align:center;color:var(--mut);cursor:pointer}
+.drop{border:2px dashed #5a554c;border-radius:14px;padding:28px 12px;text-align:center;color:var(--mut);cursor:pointer}
 .drop.has{border-color:var(--acc);color:var(--txt)}
 .drop b{display:block;color:var(--txt);font-size:16px;margin-bottom:4px}
-input[type=url],input[type=password],input[type=text],select{width:100%;background:#0f0f17;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px;font-size:15px}
+input[type=url],input[type=password],input[type=text],select{width:100%;background:#0b0b0a;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px;font-size:16px;font-family:inherit}
+button{font-family:inherit}:focus-visible{outline:3px solid var(--acc);outline-offset:3px}.lnk{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:14px;min-height:44px;cursor:pointer}.foot{margin-top:30px;color:var(--mut);font-size:14px}.foot a{color:inherit}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 label.f{font-size:12px;color:var(--mut);display:block}
 label.f select{margin-top:5px}
 .toggles{display:flex;gap:16px;margin-top:14px;flex-wrap:wrap}
 .toggles label{display:flex;align-items:center;gap:7px;font-size:14px}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
-.go{width:100%;margin-top:16px;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(90deg,var(--acc),var(--acc2));cursor:pointer}
+.go{width:100%;margin-top:16px;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:700;font-family:inherit;color:#140500;background:var(--acc);cursor:pointer}
 .go:disabled{opacity:.5}
-.bar{height:8px;background:#0f0f17;border-radius:8px;overflow:hidden;margin:10px 0 6px}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s}
+.bar{height:8px;background:#0b0b0a;border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
 .stage{font-size:13px;color:var(--mut)}
 .err{color:#ff6b6b;font-size:14px;margin-top:8px}
 .clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
@@ -45,13 +47,13 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
 .len{font-size:12px;color:var(--mut)}
 .ttl{font-weight:700;font-size:15px}
 .why{font-size:13px;color:var(--mut)}
-.tags{font-size:12px;color:#8fb3ff;word-break:break-word}
+.tags{font-size:12px;color:#ffb39f;word-break:break-word}
 .btns{display:flex;gap:8px;margin-top:auto}
-.btns a,.btns button{flex:1;text-align:center;text-decoration:none;border:1px solid var(--line);background:#1d1d2a;color:var(--txt);border-radius:11px;padding:10px 6px;font-size:13px;font-weight:600;cursor:pointer}
-.btns a.dl{background:var(--acc);border-color:var(--acc)}
-.btns a.dl2{background:#2a2a3d}
+.btns a,.btns button{flex:1;text-align:center;text-decoration:none;border:1px solid var(--line);background:#24211d;color:var(--txt);border-radius:11px;padding:10px 6px;font-size:13px;font-weight:600;cursor:pointer}
+.btns a.dl{background:var(--acc);border-color:var(--acc);color:#140500}
+.btns a.dl2{background:#24211d}
 .lbl{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
-.desc{font-size:13px;color:#d8d8e6;white-space:pre-wrap;max-height:140px;overflow:auto}
+.desc{font-size:13px;color:#ded9ce;white-space:pre-wrap;max-height:140px;overflow:auto}
 h2{font-size:17px;margin:22px 0 12px}
 .hist{display:flex;flex-direction:column;gap:8px}
 .hi{display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--card);border:1px solid var(--line);border-radius:13px;cursor:pointer}
@@ -65,25 +67,24 @@ h2{font-size:17px;margin:22px 0 12px}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">KK</div>
-  <div><h1>KK <span>Clips</span></h1><div class="sub">One long video → viral Shorts, Reels &amp; TikToks</div></div>
-</header>
+<header><a href="/" style="color:inherit;text-decoration:none;font-weight:700;font-size:21px;letter-spacing:-.03em"><i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--acc);margin-right:9px"></i>KK Clips</a></header>
+<h1 style="font-size:clamp(36px,8vw,58px);line-height:1;letter-spacing:-.045em;font-weight:600;margin:14px 0 12px">Make your clips</h1>
+<p class="sub" id="intro" style="font-size:16px;margin-bottom:20px"></p>
 
 <div id="lock" class="card hide">
   <p style="margin-bottom:10px">Enter your password</p>
   <input type="password" id="pw" placeholder="Password">
-  <button class="go" onclick="savePw()">Open</button>
+  <button class="go" onclick="savePw()">Open</button><div class="err" id="pwErr"></div><button class="lnk" onclick="PW='';put('kkpw','');boot()">Back</button>
 </div>
 
 <div id="app" class="hide">
   <div class="card">
-    <div class="tabs">
-      <button id="tUp" class="on" onclick="tab('up')">⬆️ Upload video</button>
-      <button id="tLink" onclick="tab('link')">🔗 Paste link</button>
+    <div class="tabs hide" id="tabs">
+      <button id="tUp" class="on" onclick="tab('up')">Upload video</button>
+      <button id="tLink" onclick="tab('link')">Paste link</button>
     </div>
     <div id="pUp">
-      <div class="drop" id="drop" onclick="file.click()"><b id="dropT">Tap to choose a video</b><span id="dropS">MP4 / MOV — podcasts, streams, interviews</span></div>
+      <div class="drop" id="drop" role="button" tabindex="0" onclick="file.click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();file.click()}"><b id="dropT">Tap to choose a video</b><span id="dropS">MP4 / MOV — podcasts, streams, interviews</span></div>
       <input type="file" id="file" accept="video/*" class="hide">
     </div>
     <div id="pLink" class="hide">
@@ -105,7 +106,8 @@ h2{font-size:17px;margin:22px 0 12px}
       <label><input type="checkbox" id="cap" checked> Captions</label>
       <label><input type="checkbox" id="hook" checked> Hook title on top</label>
     </div>
-    <button class="go" id="goBtn" onclick="start()">✨ Generate viral clips</button>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:16px"><input type="checkbox" id="rights" style="flex:none;margin-top:2px"> I own this video or have permission to use it</label>
+    <button class="go" id="goBtn" onclick="start()">Make my clips</button>
     <div id="upProg" class="hide"><div class="bar"><i id="upBar"></i></div><div class="stage" id="upTxt">Uploading…</div></div>
     <div class="err" id="err"></div>
   </div>
@@ -119,20 +121,22 @@ h2{font-size:17px;margin:22px 0 12px}
   <h2>Recent videos</h2>
   <div class="hist" id="hist"><div class="sub">Nothing yet.</div></div>
 </div>
+<p class="foot"><a href="/privacy">Privacy and rules</a> &nbsp; <button class="lnk" id="ownerBtn" onclick="showLock()">Owner sign-in</button></p>
 <div class="toast" id="toast"></div>
 
 <script>
-let PW = localStorage.getItem('kkpw') || '', mode = 'up', curId = null, timer = null;
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let ME={}, PW = get('kkpw') || '', mode = 'up', curId = null, timer = null;
 const $ = id => document.getElementById(id);
-const api = (p, o = {}) => fetch(p, {...o, headers: {...(o.headers || {}), 'X-Pass': PW}}).then(async r => {
+const api = (p, o = {}) => fetch(p, {...o, headers: {...(o.headers || {}), ...(PW?{'X-Pass': PW}:{})}}).then(async r => {
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401) { showLock(); throw new Error('Wrong password'); }
+  if (r.status === 401) { $('pwErr').textContent=PW?'Wrong password':''; PW=''; put('kkpw',''); showLock(); throw new Error('Wrong password'); }
   if (!r.ok) throw new Error(j.error || 'Error ' + r.status);
   return j;
 });
 function toast(t){ const e=$('toast'); e.textContent=t; e.classList.add('on'); setTimeout(()=>e.classList.remove('on'),1600); }
 function showLock(){ $('lock').classList.remove('hide'); $('app').classList.add('hide'); }
-function savePw(){ PW=$('pw').value; localStorage.setItem('kkpw',PW); boot(); }
+function savePw(){ PW=$('pw').value; put('kkpw',PW); boot(); }
 function tab(m){ mode=m; $('tUp').classList.toggle('on',m==='up'); $('tLink').classList.toggle('on',m==='link');
   $('pUp').classList.toggle('hide',m!=='up'); $('pLink').classList.toggle('hide',m!=='link'); }
 $('file').onchange = () => { const f=$('file').files[0]; if(!f) return;
@@ -142,14 +146,17 @@ function opts(){ const [mn,mx]=$('len').value.split('-');
   return new URLSearchParams({count:$('count').value,min_len:mn,max_len:mx,layout:$('layout').value,
     captions:$('cap').checked?1:0,hook:$('hook').checked?1:0,language:$('lang').value,
     endcard:$('endcard').value,handle:$('handle').value.trim(),topic:$('topic').value.trim()}); }
-$('handle').value=localStorage.getItem('kkhandle')||'@kamrankhurshid7877';
-$('handle').onchange=()=>localStorage.setItem('kkhandle',$('handle').value.trim());
-$('endcard').value=localStorage.getItem('kkend')||'yt';
-$('endcard').onchange=()=>localStorage.setItem('kkend',$('endcard').value);
+$('handle').value=get('kkhandle')||'';
+$('handle').onchange=()=>put('kkhandle',$('handle').value.trim());
+$('endcard').value=get('kkend')||'yt';
+$('endcard').onchange=()=>put('kkend',$('endcard').value);
 
 async function start(){
   $('err').textContent=''; const q=opts();
+  if(!$('rights').checked) return $('err').textContent='Please tick the box to confirm you can use this video.';
   try {
+    if(!ME.owner){ const m=await api('/api/me'); if(m.limit) throw new Error(m.limit);
+      const f0=$('file').files[0]; if(f0&&f0.size>m.max_mb*1048576) throw new Error('This file is too big. The free version takes videos up to '+m.max_mb+' MB.'); }
     let id;
     if (mode==='link') {
       const url=$('link').value.trim(); if(!url) return $('err').textContent='Paste a video link first.';
@@ -163,7 +170,7 @@ async function start(){
   } catch(e){ $('goBtn').disabled=false; $('upProg').classList.add('hide'); $('err').textContent=e.message; }
 }
 function upload(f,q){ return new Promise((res,rej)=>{
-  const x=new XMLHttpRequest(); x.open('POST','/api/upload?'+q); x.setRequestHeader('X-Pass',PW);
+  const x=new XMLHttpRequest(); x.open('POST','/api/upload?'+q); if(PW) x.setRequestHeader('X-Pass',PW);
   $('upProg').classList.remove('hide');
   x.upload.onprogress=e=>{ if(e.lengthComputable){ const p=Math.round(e.loaded/e.total*100); $('upBar').style.width=p+'%'; $('upTxt').textContent='Uploading… '+p+'%'; } };
   x.onload=()=>{ $('upProg').classList.add('hide'); let j={}; try{j=JSON.parse(x.responseText)}catch(e){}
@@ -180,11 +187,11 @@ async function poll(){
     $('curName').textContent=j.name||'Video';
     const busy=j.status==='queued'||j.status==='working';
     $('curProg').classList.toggle('hide',j.status==='done');
-    $('jobBar').style.width=(j.pct||0)+'%'; $('jobStage').textContent=busy?(j.stage+'…'):'';
+    $('jobBar').style.width=(j.pct||0)+'%'; $('jobStage').textContent=busy?(j.stage+'. This can take a while. Keep this page open.'):'';
     $('jobErr').textContent=j.status==='error'?j.error:'';
     renderClips(j);
     if(busy) timer=setTimeout(poll,2500); else loadHist();
-  } catch(e){ timer=setTimeout(poll,5000); }
+  } catch(e){ if(e.message==='Not found'){ $('curProg').classList.remove('hide'); $('jobStage').textContent=''; $('jobErr').textContent='This video is no longer on the server. Please upload it again.'; loadHist(); return; } timer=setTimeout(poll,5000); }
 }
 function esc(s){ return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function renderClips(j){
@@ -197,25 +204,25 @@ function renderClips(j){
     const d=document.createElement('div'); d.className='clip';
     const poster=k.cover?`/files/${j.id}/${k.cover}${p}`:`/files/${j.id}/${k.thumb}${p}`;
     d.innerHTML=`<video controls playsinline preload="none" poster="${poster}" src="/files/${j.id}/${k.file}${p}"></video>
-      <div class="cb"><div class="row"><span class="score ${k.score<75?'mid':''}">🔥 ${k.score}/100</span><span class="len">${k.length}s · #${i+1}</span></div>
+      <div class="cb"><div class="row"><span class="score ${k.score<75?'mid':''}">Score ${k.score}/100</span><span class="len">${k.length}s · #${i+1}</span></div>
       <div class="lbl">Title</div><div class="ttl">${esc(k.title)}</div>
       <div class="lbl">Description</div><div class="desc">${esc(k.description)}</div>
       <div class="tags">${esc(tags)}</div>
-      <div class="btns"><a class="dl" href="/files/${j.id}/${k.file}${p}${amp}dl=${encodeURIComponent(fname)}">⬇️ Video</a>
-      ${k.cover?`<a class="dl2" href="/files/${j.id}/${k.cover}${p}${amp}dl=${encodeURIComponent(fname.replace('.mp4','_thumbnail.jpg'))}">🖼️ Thumbnail</a>`:''}</div>
+      <div class="btns"><a class="dl" href="/files/${j.id}/${k.file}${p}${amp}dl=${encodeURIComponent(fname)}">Download video</a>
+      ${k.cover?`<a class="dl2" href="/files/${j.id}/${k.cover}${p}${amp}dl=${encodeURIComponent(fname.replace('.mp4','_thumbnail.jpg'))}">Thumbnail</a>`:''}</div>
       <div class="btns"><button data-t="title">Copy title</button><button data-t="desc">Copy description</button></div></div>`;
     d.querySelector('[data-t=title]').onclick=()=>copy(k.title);
     d.querySelector('[data-t=desc]').onclick=()=>copy((k.description||'')+'\n\n'+tags);
     box.appendChild(d);
   }
 }
-function copy(t){ navigator.clipboard.writeText(t).then(()=>toast('Copied ✅')).catch(()=>toast('Copy failed')); }
+function copy(t){ navigator.clipboard.writeText(t).then(()=>toast('Copied')).catch(()=>toast('Copy failed')); }
 async function loadHist(){
   try { const l=await api('/api/jobs'); const h=$('hist');
     if(!l.length){ h.innerHTML='<div class="sub">Nothing yet.</div>'; return; }
     h.innerHTML='';
     l.forEach(j=>{ const d=document.createElement('div'); d.className='hi';
-      const st=j.status==='done'?`✅ ${j.count} clips`:j.status==='error'?'❌ Failed':`⏳ ${j.pct||0}%`;
+      const st=j.status==='done'?`${j.count} clips ready`:j.status==='error'?'Failed':`${j.pct||0}%`;
       d.innerHTML=`<div class="n">${esc(j.name)}</div><div class="s">${st}</div><button class="x" title="Delete">×</button>`;
       d.onclick=()=>watch(j.id);
       d.querySelector('.x').onclick=async e=>{ e.stopPropagation(); if(!confirm('Delete this video and its clips?')) return;
@@ -224,12 +231,21 @@ async function loadHist(){
   } catch(e){}
 }
 async function boot(){
-  const h=await fetch('/api/health').then(r=>r.json()).catch(()=>({}));
-  if(h.password && !PW) return showLock();
+  $('pwErr').textContent='';
+  try { ME=await api('/api/me'); }
+  catch(e){ if(e.message!=='Wrong password'){ $('app').classList.remove('hide'); $('err').textContent="Can't reach the server. Reload the page in a minute."; } return; }
   $('lock').classList.add('hide'); $('app').classList.remove('hide');
-  if(h.ai_key===false) $('err').textContent='⚠️ AI key missing on the server (GROQ_API_KEY).';
+  $('tabs').classList.toggle('hide',!ME.owner); $('ownerBtn').classList.toggle('hide',!!ME.owner); if(!ME.owner) tab('up');
+  const h=await fetch('/api/health').then(r=>r.json()).catch(()=>({}));
+  if(!ME.owner){
+    [...$('count').options].forEach(o=>o.hidden=o.disabled=+o.text>ME.max_clips); $('count').value=String(ME.max_clips);
+    [...$('len').options].forEach(o=>o.hidden=o.disabled=['30-90','60-180'].includes(o.value));
+    $('dropS').textContent='MP4 or MOV, up to '+ME.max_minutes+' minutes and '+ME.max_mb+' MB';
+    $('intro').textContent='Free while we test: '+ME.daily+' videos a day. Download your clips when they finish, because they are deleted within 24 hours.';
+    if(ME.limit) $('err').textContent=ME.limit;
+  } else { [...$('count').options,...$('len').options].forEach(o=>o.hidden=o.disabled=false); $('intro').textContent='Signed in as owner: no limits, and links work too.'; if(!$('handle').value) $('handle').value='@kamrankhurshid7877'; }
+  if(h.ai_key===false) $('err').textContent=ME.owner?'AI key missing on the server (GROQ_API_KEY).':"KK Clips isn't ready right now. Please try later.";
   await loadHist();
-  const busy=[...document.querySelectorAll('.hi .s')].length;
 }
 boot();
 </script>
