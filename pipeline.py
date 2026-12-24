@@ -37,6 +37,29 @@ def run(cmd, cwd=None):
     return p.stdout
 
 
+def run_progress(cmd, cwd, seconds, progress):
+    """Run ffmpeg and report how far it is (0 to 1) every couple of seconds."""
+    import tempfile
+    with tempfile.TemporaryFile("w+") as err:
+        p = subprocess.Popen(cmd[:1] + ["-nostats", "-progress", "pipe:1"] + cmd[1:], cwd=cwd,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=err, text=True)
+        try:
+            last = 0
+            for line in p.stdout:
+                m = re.match(r"out_time_us=(\d+)", line)
+                if m and time.time() - last > 2:
+                    last = time.time()
+                    progress(min(1.0, int(m.group(1)) / 1e6 / max(seconds, 0.1)))
+            p.wait()
+        finally:
+            if p.poll() is None:
+                p.kill()
+                p.wait()
+        if p.returncode != 0:
+            err.seek(0)
+            raise PipelineError(f"{cmd[0]} failed: {err.read()[-800:]}")
+
+
 def probe_duration(path):
     out = run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", path])
     return float(json.loads(out)["format"]["duration"])
@@ -560,7 +583,7 @@ def describe_clip(video, clip, words, job_dir, video_title):
     return clip
 
 
-def make_cover(video, clip, job_dir, idx, size=(1080, 1920)):
+def make_cover(video, clip, job_dir, idx, size=(1080, 1920), fast=False):
     """Full-size 9:16 thumbnail: best-looking frame, boosted colours, big text."""
     W, H = size
     text = (clip.get("thumbnail_text") or clip.get("hook") or "").upper()
@@ -599,7 +622,7 @@ Dialogue: 0,0:00:00.00,0:00:10.00,C,,0,0,0,,{body}
           f"eq=brightness=0.05:contrast=1.15:saturation=1.25,unsharp=5:5:0.8,setpts=0,{subs}")
     out = f"clip{idx}_cover.jpg"
     run(["ffmpeg", "-y", "-threads", THREADS, "-ss", f"{clip['start']:.2f}", "-i", os.path.abspath(video),
-         "-t", f"{clip['end'] - clip['start']:.2f}", "-vf", vf, "-frames:v", "1", "-q:v", "2", out], cwd=job_dir)
+         "-t", f"{min(1.5, clip['end'] - clip['start']) if fast else clip['end'] - clip['start']:.2f}", "-vf", vf, "-frames:v", "1", "-q:v", "2", out], cwd=job_dir)
     run(["ffmpeg", "-y", "-i", out, "-vf", "scale=360:-2", "-q:v", "4", f"clip{idx}.jpg"], cwd=job_dir)
     os.remove(os.path.join(job_dir, ass_name))
     return out
@@ -703,7 +726,7 @@ def _endcard_events(kind, handle, dur, W, H):
 
 
 def render_clip(video, clip, words, job_dir, idx, layout="fit", captions=True, hook_on=True, size=(1080, 1920),
-                endcard="yt", handle=""):
+                endcard="yt", handle="", fast=False, progress=None):
     W, H = size
     s, e = clip["start"], clip["end"]
     dur = e - s
@@ -722,6 +745,10 @@ def render_clip(video, clip, words, job_dir, idx, layout="fit", captions=True, h
         subs = (f"tpad=stop_mode=clone:stop_duration={END_LEN},"
                 f"drawbox=x=0:y=0:w=iw:h=ih:color=black@0.6:t=fill:enable='gte(t,{dur:.2f})',{subs}")
     pre = f"scale='if(lt(iw,ih),{W},-2)':'if(lt(iw,ih),-2,{W})',"  # shrink 4K early: short side = {W}
+    if fast:  # drop extra frames before the slow steps, and use a quicker scaler
+        pre = "fps=30,"
+        if layout == "crop":
+            pre += f"scale='if(lt(iw,ih),{W},-2)':'if(lt(iw,ih),-2,{W})':flags=fast_bilinear,"
     if layout == "crop":
         vf = f"[0:v]{pre}scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,{subs}[v]"
     else:  # fit: full frame in the middle over a blurred zoomed copy
@@ -729,6 +756,12 @@ def render_clip(video, clip, words, job_dir, idx, layout="fit", captions=True, h
               f"[a]scale={W // 4}:{H // 4}:force_original_aspect_ratio=increase,crop={W // 4}:{H // 4},"
               f"boxblur=10:2,scale={W}:{H},eq=brightness=-0.08[bg];"
               f"[b]scale={W}:{H}:force_original_aspect_ratio=decrease[fg];"
+              f"[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1,{subs}[v]")
+    if fast and layout != "crop":  # a tiny copy scaled up is already soft: no blur step needed
+        vf = (f"[0:v]{pre}split=2[a][b];"
+              f"[a]scale=36:64:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=36:64,"
+              f"eq=brightness=-0.08,scale={W}:{H}:flags=fast_bilinear[bg];"
+              f"[b]scale={W}:{H}:force_original_aspect_ratio=decrease:flags=fast_bilinear[fg];"
               f"[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1,{subs}[v]")
     out = f"clip{idx}.mp4"
     audio_f, amap = "", []
@@ -739,12 +772,16 @@ def render_clip(video, clip, words, job_dir, idx, layout="fit", captions=True, h
         else:
             amap = ["-map", "0:a"]
     # low-memory settings so 4K phone videos fit on a small (512 MB) server
-    cmd = ["ffmpeg", "-y", "-threads", THREADS, "-ss", f"{s:.2f}", "-t", f"{e - s:.2f}", "-i", os.path.abspath(video),
+    skip = ["-skip_loop_filter", "all"] if fast else []
+    cmd = ["ffmpeg", "-y", "-threads", THREADS, *skip, "-ss", f"{s:.2f}", "-t", f"{e - s:.2f}", "-i", os.path.abspath(video),
            "-filter_complex_threads", "1", "-filter_complex", vf + audio_f, "-map", "[v]", *amap,
-           "-c:v", "libx264", "-preset", PRESET, "-crf", "21", "-pix_fmt", "yuv420p", "-r", "30",
+           "-c:v", "libx264", "-preset", "ultrafast" if fast else PRESET, "-crf", "23" if fast else "21", "-pix_fmt", "yuv420p", "-r", "30",
            "-threads", THREADS, "-x264-params", "rc-lookahead=8:sync-lookahead=0",
            "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out]
-    run(cmd, cwd=job_dir)
+    if progress:
+        run_progress(cmd, job_dir, dur + (END_LEN if endcard in ("yt", "ig") else 0), progress)
+    else:
+        run(cmd, cwd=job_dir)
     thumb = f"clip{idx}.jpg"
     run(["ffmpeg", "-y", "-ss", f"{min(1.5, (e - s) / 2):.2f}", "-i", out, "-frames:v", "1",
          "-vf", "scale=360:-2", "-q:v", "4", thumb], cwd=job_dir)
@@ -777,17 +814,20 @@ def process(job, job_dir, update):
     picks = pick_moments(tr, duration, int(o.get("count", 5)), min_len, max_len, o.get("topic") or title, video=video,
                          progress=lambda m: update(stage=m, pct=40))
     clips = []
+    share = 52 / len(picks)
     for i, c in enumerate(picks, 1):
-        base = 45 + int(50 * (i - 1) / len(picks))
+        base = 45 + int(share * (i - 1))
         update(stage=f"AI is writing title & description {i} of {len(picks)}", pct=base)
         describe_clip(video, c, tr["words"], job_dir, o.get("topic") or title)
-        update(stage=f"Editing clip {i} of {len(picks)}", pct=base + 3)
+        update(stage=f"Editing clip {i} of {len(picks)}", pct=base + 1)
         mp4, jpg = render_clip(video, c, tr["words"], job_dir, i, o.get("layout", "fit"),
                                o.get("captions", True), o.get("hook", True), size=size,
-                               endcard=o.get("endcard", "yt"), handle=o.get("handle", ""))
-        update(stage=f"Making thumbnail {i} of {len(picks)}", pct=base + 8)
+                               endcard=o.get("endcard", "yt"), handle=o.get("handle", ""),
+                               fast=bool(o.get("small")),
+                               progress=lambda f, b=base: update(pct=int(b + 1 + (share - 4) * f)))
+        update(stage=f"Making thumbnail {i} of {len(picks)}", pct=int(base + share - 2))
         try:
-            cover = make_cover(video, c, job_dir, i, size)
+            cover = make_cover(video, c, job_dir, i, size, fast=bool(o.get("small")))
         except PipelineError as e:
             print(f"[kk] cover failed: {e}", flush=True)
             cover = None

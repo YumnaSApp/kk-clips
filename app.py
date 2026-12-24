@@ -20,7 +20,7 @@ V_TOTAL = int(os.environ.get("VISITOR_DAILY_TOTAL", "25"))
 V_QUEUE = int(os.environ.get("VISITOR_QUEUE", "4"))
 V_KEEP_HOURS = 24
 os.makedirs(DATA, exist_ok=True)
-uses = []       # [time, visitor id, ip] for the last 24 hours
+uses = []       # [time, visitor id, ip, job id] for the last 24 hours
 uploading = 0   # visitor uploads in progress
 PAGES = {"/": ("home.html", "text/html; charset=utf-8"), "/index.html": ("home.html", "text/html; charset=utf-8"),
          "/app": ("app.html", "text/html; charset=utf-8"), "/privacy": ("privacy.html", "text/html; charset=utf-8")}
@@ -31,6 +31,10 @@ jobs = {}
 lock = threading.Lock()
 work = queue.Queue()
 ID_RE = re.compile(r"^[a-f0-9]{12}$")
+
+
+class Cancelled(Exception):
+    pass
 
 
 def save(job):
@@ -72,6 +76,8 @@ def cleaner():
 def limit_error(vid, ip):
     """Why this visitor can't start a video now, or None. Call with the lock held."""
     uses[:] = [u for u in uses if u[0] > time.time() - 86400]
+    if any(j.get("visitor") == vid and j["status"] in ("queued", "working") for j in jobs.values()):
+        return "Your video is still being made. You can see it below."
     if sum(1 for u in uses if u[1] == vid or u[2] == ip) >= V_DAILY:
         return f"You've used your {V_DAILY} free videos for today. Come back tomorrow."
     if len(uses) >= V_TOTAL:
@@ -92,11 +98,15 @@ def is_video(path):
 def worker():
     while True:
         jid = work.get()
-        job = jobs[jid]
+        job = jobs.get(jid)
+        if not job:  # cancelled while waiting
+            continue
         jdir = os.path.join(DATA, jid)
 
         def update(**kw):
             with lock:
+                if job.get("cancel"):
+                    raise Cancelled()
                 job.update(kw)
                 save(job)
 
@@ -105,6 +115,11 @@ def worker():
             pipeline.process(job, jdir, update)
             if job.get("source") and os.path.exists(job["source"]):
                 os.remove(job["source"])  # free disk; clips are kept
+        except Cancelled:
+            with lock:
+                jobs.pop(jid, None)
+            shutil.rmtree(jdir, ignore_errors=True)
+            continue
         except pipeline.PipelineError as e:
             print(f"[kk] job failed: {e}", flush=True)
             msg = str(e)
@@ -115,8 +130,11 @@ def worker():
             traceback.print_exc()
             update(status="error", error="Something went wrong. Please try again." if job.get("visitor")
                    else f"Something went wrong: {e}")
-        if job["status"] == "error" and job.get("visitor") and job.get("source") and os.path.exists(job["source"]):
-            os.remove(job["source"])
+        if job["status"] == "error" and job.get("visitor"):
+            if job.get("source") and os.path.exists(job["source"]):
+                os.remove(job["source"])
+            with lock:  # a failed video doesn't use up a free try
+                uses[:] = [x for x in uses if x[3] != jid]
         with lock:
             cleanup()
 
@@ -305,7 +323,7 @@ class H(BaseHTTPRequestHandler):
         job["visitor"] = vid
         with lock:
             if vid:
-                uses.append([time.time(), vid, self.ip()])
+                uses.append([time.time(), vid, self.ip(), job["id"]])
             jobs[job["id"]] = job
             save(job)
         work.put(job["id"])
@@ -318,9 +336,10 @@ class H(BaseHTTPRequestHandler):
         j = jobs.get(m.group(1)) if m else None
         if not self.may_see(j, owner):
             return self.send_json({"error": "Not found"}, 404)
-        if j["status"] in ("queued", "working"):
-            return self.send_json({"error": "Can't delete this one now"}, 400)
         with lock:
+            if j["status"] == "working":
+                j["cancel"] = True  # the worker stops at its next step
+                return self.send_json({"ok": True})
             jobs.pop(j["id"], None)
         shutil.rmtree(os.path.join(DATA, j["id"]), ignore_errors=True)
         self.send_json({"ok": True})

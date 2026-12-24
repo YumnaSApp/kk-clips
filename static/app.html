@@ -187,7 +187,7 @@ async function poll(){
     $('curName').textContent=j.name||'Video';
     const busy=j.status==='queued'||j.status==='working';
     $('curProg').classList.toggle('hide',j.status==='done');
-    $('jobBar').style.width=(j.pct||0)+'%'; $('jobStage').textContent=busy?(j.stage+'. This can take a while. Keep this page open.'):'';
+    $('jobBar').style.width=(j.pct||0)+'%'; $('jobStage').textContent=busy?((j.pct||0)+'% done. '+j.stage+'. '+(j.status==='queued'?'Another video is ahead of yours.':'Each clip takes a few minutes on the free version. If you leave, come back to this page to see it.')):'';
     $('jobErr').textContent=j.status==='error'?j.error:'';
     renderClips(j);
     if(busy) timer=setTimeout(poll,2500); else loadHist();
@@ -225,7 +225,7 @@ async function loadHist(){
       const st=j.status==='done'?`${j.count} clips ready`:j.status==='error'?'Failed':`${j.pct||0}%`;
       d.innerHTML=`<div class="n">${esc(j.name)}</div><div class="s">${st}</div><button class="x" title="Delete">×</button>`;
       d.onclick=()=>watch(j.id);
-      d.querySelector('.x').onclick=async e=>{ e.stopPropagation(); if(!confirm('Delete this video and its clips?')) return;
+      d.querySelector('.x').onclick=async e=>{ e.stopPropagation(); if(!confirm('Remove this video and its clips?')) return;
         try{ await api('/api/jobs/'+j.id,{method:'DELETE'}); if(curId===j.id){curId=null;$('cur').classList.add('hide');} loadHist(); }catch(err){toast(err.message)} };
       h.appendChild(d); });
   } catch(e){}
@@ -246,6 +246,8 @@ async function boot(){
   } else { [...$('count').options,...$('len').options].forEach(o=>o.hidden=o.disabled=false); $('intro').textContent='Signed in as owner: no limits, and links work too.'; if(!$('handle').value) $('handle').value='@kamrankhurshid7877'; }
   if(h.ai_key===false) $('err').textContent=ME.owner?'AI key missing on the server (GROQ_API_KEY).':"KK Clips isn't ready right now. Please try later.";
   await loadHist();
+  const l=await api('/api/jobs').catch(()=>[]), busy=l.find(j=>j.status==='working')||l.find(j=>j.status==='queued');
+  if(busy&&!curId) watch(busy.id);
 }
 boot();
 </script>
